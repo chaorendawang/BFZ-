@@ -1,0 +1,39 @@
+import type { Express, Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
+import YAML from 'yaml';
+
+export function registerSystemRoutes(app: Express) {
+  app.get('/api/templates', (_req: Request, res: Response) => {
+    const dir = path.resolve('templates');
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
+    const data = files.map((f) => ({ name: f, path: `/templates/${f}` }));
+    res.json({ templates: data });
+  });
+
+  app.post('/api/commands/execute', (req: Request, res: Response) => {
+    // simple router based on commands YAML to demo NL2Action contract
+    const text: string = req.body?.text ?? '';
+    if (!text) return res.status(400).json({ error: 'text is required' });
+    // demo: route by keywords
+    if (text.includes('收') && text.includes('到')) {
+      return res.json({ intent: 'create_goods_receipt', parsed: true });
+    }
+    if (text.includes('移到')) {
+      return res.json({ intent: 'create_transfer', parsed: true });
+    }
+    if (text.includes('发') || text.includes('出库')) {
+      return res.json({ intent: 'create_shipment', parsed: true });
+    }
+    return res.json({ intent: 'unknown' });
+  });
+
+  app.post('/api/ai/suggest', (req: Request, res: Response) => {
+    const type = req.body?.type ?? 'replenish';
+    // placeholder suggestions
+    if (type === 'replenish') return res.json({ suggestions: [{ itemSku: 'A-001', qty: 50 }] });
+    if (type === 'shortage') return res.json({ shortages: [{ itemSku: 'B-001', shortage: 20 }] });
+    return res.json({ ok: true });
+  });
+}
+
