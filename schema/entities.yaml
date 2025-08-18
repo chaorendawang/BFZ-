@@ -1,0 +1,387 @@
+version: 0.1.0
+description: Unified entity model for lightweight factory/department/shop platform
+
+entities:
+  Item:
+    description: Material or product item
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      sku: {type: string}
+      name: {type: string}
+      category: {type: string}
+      unitOfMeasure: {type: string}
+      unitConversions:
+        type: array
+        items:
+          type: object
+          properties:
+            from: {type: string}
+            to: {type: string}
+            factor: {type: number}
+      barcode: {type: string}
+      enableBatchTracking: {type: boolean, default: false}
+      enableSerialTracking: {type: boolean, default: false}
+      shelfLifeDays: {type: integer, minimum: 0}
+      attributes: {type: object}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [sku]
+      - [name]
+
+  Location:
+    description: Warehouse/location/bin hierarchy
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      code: {type: string}
+      name: {type: string}
+      warehouseId: {type: string, format: uuid}
+      type: {type: string, enum: [WAREHOUSE, AREA, AISLE, BIN, STAGING, DOCK]}
+      parentLocationId: {type: string, format: uuid, nullable: true}
+      capacity: {type: number}
+      temperatureControlled: {type: boolean, default: false}
+      attributes: {type: object}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [warehouseId, code]
+
+  StockLot:
+    description: Stock by item/batch/serial at a location
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      itemId: {type: string, format: uuid}
+      locationId: {type: string, format: uuid}
+      batchNo: {type: string, nullable: true}
+      serialNo: {type: string, nullable: true}
+      mfgDate: {type: string, format: date, nullable: true}
+      expDate: {type: string, format: date, nullable: true}
+      quantity: {type: number}
+      uom: {type: string}
+      status: {type: string, enum: [AVAILABLE, HOLD, BLOCKED]}
+      owner: {type: string, nullable: true, description: Consignment/VMI owner}
+      attributes: {type: object}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [itemId, locationId]
+      - [itemId, batchNo]
+      - [serialNo]
+
+  Vendor:
+    description: Supplier master
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      code: {type: string}
+      name: {type: string}
+      contact:
+        type: object
+        properties:
+          person: {type: string}
+          phone: {type: string}
+          email: {type: string}
+          address: {type: string}
+      rating: {type: number, minimum: 0, maximum: 5}
+      attributes: {type: object}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [code]
+      - [name]
+
+  Customer:
+    description: Customer master
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      code: {type: string}
+      name: {type: string}
+      contact:
+        type: object
+        properties:
+          person: {type: string}
+          phone: {type: string}
+          email: {type: string}
+          address: {type: string}
+      attributes: {type: object}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [code]
+      - [name]
+
+  PurchaseOrder:
+    description: Purchase order header and lines
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      number: {type: string}
+      vendorId: {type: string, format: uuid}
+      status: {type: string, enum: [DRAFT, APPROVED, PARTIAL, RECEIVED, CLOSED, CANCELED]}
+      currency: {type: string}
+      taxRate: {type: number}
+      expectedDate: {type: string, format: date}
+      lines:
+        type: array
+        items:
+          type: object
+          properties:
+            lineNo: {type: integer}
+            itemId: {type: string, format: uuid}
+            quantity: {type: number}
+            uom: {type: string}
+            price: {type: number}
+            batchRequired: {type: boolean, nullable: true}
+            remarks: {type: string, nullable: true}
+      attachments: {type: array, items: {type: string}}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [number]
+      - [vendorId, status]
+
+  GoodsReceipt:
+    description: Goods receipt note (GRN)
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      number: {type: string}
+      poId: {type: string, format: uuid, nullable: true}
+      vendorId: {type: string, format: uuid, nullable: true}
+      receivedDate: {type: string, format: date}
+      dock: {type: string, nullable: true}
+      lines:
+        type: array
+        items:
+          type: object
+          properties:
+            lineNo: {type: integer}
+            itemId: {type: string, format: uuid}
+            quantity: {type: number}
+            uom: {type: string}
+            locationId: {type: string, format: uuid}
+            batchNo: {type: string, nullable: true}
+            serials: {type: array, items: {type: string}, nullable: true}
+            qualityStatus: {type: string, enum: [PENDING, PASS, FAIL], default: PENDING}
+            photos: {type: array, items: {type: string}}
+      variance:
+        type: object
+        properties:
+          qty: {type: number}
+          amount: {type: number}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [number]
+      - [poId]
+
+  SalesOrder:
+    description: Sales order header and lines
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      number: {type: string}
+      customerId: {type: string, format: uuid}
+      status: {type: string, enum: [DRAFT, CONFIRMED, PICKING, SHIPPED, CLOSED, CANCELED]}
+      currency: {type: string}
+      expectedShipDate: {type: string, format: date}
+      lines:
+        type: array
+        items:
+          type: object
+          properties:
+            lineNo: {type: integer}
+            itemId: {type: string, format: uuid}
+            quantity: {type: number}
+            uom: {type: string}
+            price: {type: number}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [number]
+      - [customerId, status]
+
+  Shipment:
+    description: Outbound shipment/issue
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      number: {type: string}
+      soId: {type: string, format: uuid, nullable: true}
+      shippedDate: {type: string, format: date, nullable: true}
+      carrier: {type: string, nullable: true}
+      trackingNo: {type: string, nullable: true}
+      lines:
+        type: array
+        items:
+          type: object
+          properties:
+            lineNo: {type: integer}
+            itemId: {type: string, format: uuid}
+            quantity: {type: number}
+            uom: {type: string}
+            locationId: {type: string, format: uuid}
+            batchNo: {type: string, nullable: true}
+            serials: {type: array, items: {type: string}, nullable: true}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [number]
+      - [soId]
+
+  Transfer:
+    description: Internal transfer between locations
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      number: {type: string}
+      sourceLocationId: {type: string, format: uuid}
+      targetLocationId: {type: string, format: uuid}
+      status: {type: string, enum: [DRAFT, IN_PROGRESS, COMPLETED, CANCELED]}
+      lines:
+        type: array
+        items:
+          type: object
+          properties:
+            lineNo: {type: integer}
+            itemId: {type: string, format: uuid}
+            quantity: {type: number}
+            uom: {type: string}
+            batchNo: {type: string, nullable: true}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [number]
+      - [sourceLocationId]
+      - [targetLocationId]
+
+  StockCount:
+    description: Inventory count session and results
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      number: {type: string}
+      type: {type: string, enum: [CYCLE, FULL]}
+      scheduleDate: {type: string, format: date}
+      status: {type: string, enum: [PLANNED, IN_PROGRESS, RECONCILED, POSTED, CANCELED]}
+      tasks: {type: array, items: {type: object}}
+      countLines:
+        type: array
+        items:
+          type: object
+          properties:
+            itemId: {type: string, format: uuid}
+            locationId: {type: string, format: uuid}
+            batchNo: {type: string, nullable: true}
+            systemQty: {type: number}
+            countedQty: {type: number}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [number]
+
+  WorkOrder:
+    description: Simple production work order
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      number: {type: string}
+      itemId: {type: string, format: uuid}
+      quantity: {type: number}
+      uom: {type: string}
+      startDate: {type: string, format: date, nullable: true}
+      dueDate: {type: string, format: date, nullable: true}
+      status: {type: string, enum: [PLANNED, RELEASED, IN_PROGRESS, DONE, CANCELED]}
+      bomVersion: {type: string, nullable: true}
+      routingId: {type: string, nullable: true}
+      lineId: {type: string, nullable: true}
+      attributes: {type: object}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [number]
+      - [itemId, status]
+
+  Operation:
+    description: Execution record per operation/step
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      workOrderId: {type: string, format: uuid}
+      sequence: {type: integer}
+      stationId: {type: string, nullable: true}
+      plannedTimeMin: {type: number}
+      actualTimeMin: {type: number}
+      goodQty: {type: number}
+      scrapQty: {type: number}
+      operatorId: {type: string, format: uuid}
+      startedAt: {type: string, format: date-time}
+      endedAt: {type: string, format: date-time}
+    indexes:
+      - [workOrderId, sequence]
+
+  Inspection:
+    description: Quality inspection record
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      type: {type: string, enum: [IQC, IPQC, OQC]}
+      referenceId: {type: string}
+      planId: {type: string, nullable: true}
+      result: {type: string, enum: [PASS, FAIL, PENDING]}
+      samples: {type: integer}
+      defects:
+        type: array
+        items:
+          type: object
+          properties:
+            code: {type: string}
+            qty: {type: number}
+      photos: {type: array, items: {type: string}}
+      actions: {type: array, items: {type: string}}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+    indexes:
+      - [type, referenceId]
+
+  Task:
+    description: Execution task (receiving/putaway/picking/count/inspection)
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      type: {type: string}
+      assigneeId: {type: string, format: uuid, nullable: true}
+      status: {type: string, enum: [OPEN, IN_PROGRESS, DONE, CANCELED]}
+      payload: {type: object}
+      dueDate: {type: string, format: date-time, nullable: true}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+
+  Department:
+    description: Organization unit
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      name: {type: string}
+      parentId: {type: string, format: uuid, nullable: true}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+
+  User:
+    description: User profile with RBAC/ABAC hooks
+    primaryKey: id
+    properties:
+      id: {type: string, format: uuid}
+      name: {type: string}
+      phone: {type: string, nullable: true}
+      email: {type: string, nullable: true}
+      departmentId: {type: string, format: uuid, nullable: true}
+      roleIds: {type: array, items: {type: string}}
+      attributes: {type: object}
+      createdAt: {type: string, format: date-time}
+      updatedAt: {type: string, format: date-time}
+

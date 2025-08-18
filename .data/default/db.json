@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "id": "5fab01c3-e9ed-46a7-a869-fb945a1ac747",
+      "sku": "A-001",
+      "name": "A料",
+      "unitOfMeasure": "PCS",
+      "createdAt": "2025-08-18T13:09:51.259Z",
+      "updatedAt": "2025-08-18T13:09:51.259Z"
+    },
+    {
+      "id": "5ecf7640-1040-478c-be74-ccef133275ec",
+      "sku": "B-001",
+      "name": "B料",
+      "unitOfMeasure": "PCS",
+      "createdAt": "2025-08-18T13:09:51.259Z",
+      "updatedAt": "2025-08-18T13:09:51.259Z"
+    }
+  ],
+  "vendors": [
+    {
+      "id": "b06f08a5-b361-40e2-9ecf-72afd94e3ce2",
+      "code": "V001",
+      "name": "王师傅",
+      "createdAt": "2025-08-18T13:09:51.259Z",
+      "updatedAt": "2025-08-18T13:09:51.259Z"
+    }
+  ],
+  "customers": [
+    {
+      "id": "162a39fe-f519-4661-b73c-a01f7561d5c2",
+      "code": "C001",
+      "name": "张三客户",
+      "createdAt": "2025-08-18T13:09:51.259Z",
+      "updatedAt": "2025-08-18T13:09:51.259Z"
+    }
+  ],
+  "locations": [
+    {
+      "id": "18e44365-9c10-435f-aadf-6f6395d2937a",
+      "code": "WH",
+      "name": "主仓",
+      "createdAt": "2025-08-18T13:09:51.259Z",
+      "updatedAt": "2025-08-18T13:09:51.259Z"
+    },
+    {
+      "id": "634eeccb-3c74-4e8f-aa6f-2f9583d4c7be",
+      "code": "FG",
+      "name": "成品区",
+      "createdAt": "2025-08-18T13:09:51.259Z",
+      "updatedAt": "2025-08-18T13:09:51.259Z"
+    }
+  ],
+  "stock": [
+    {
+      "id": "77c8a9d6-0816-4179-84c9-1ae7f0860104",
+      "itemId": "5fab01c3-e9ed-46a7-a869-fb945a1ac747",
+      "locationId": "18e44365-9c10-435f-aadf-6f6395d2937a",
+      "batchNo": null,
+      "serialNo": null,
+      "quantity": 100,
+      "uom": "PCS",
+      "status": "AVAILABLE",
+      "createdAt": "2025-08-18T13:09:51.259Z",
+      "updatedAt": "2025-08-18T13:09:51.259Z"
+    }
+  ],
+  "grn": [],
+  "shipment": [],
+  "transfer": [],
+  "count": [],
+  "wo": [],
+  "operations": []
+}
