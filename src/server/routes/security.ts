@@ -42,6 +42,8 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
 const ROLE_PERMS: Record<string, string[]> = {
   ADMIN: ['*'],
   WORKER: ['INVENTORY_READ', 'INVENTORY_WRITE'],
+  SUPERVISOR: ['INVENTORY_READ', 'INVENTORY_WRITE', 'PRODUCTION_WRITE', 'SYSTEM_READ'],
+  VIEWER: ['INVENTORY_READ', 'SYSTEM_READ'],
 };
 
 export function requirePermission(permission: string) {

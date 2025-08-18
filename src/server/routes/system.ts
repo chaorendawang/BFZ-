@@ -4,16 +4,18 @@ import path from 'path';
 import YAML from 'yaml';
 import { applyTemplateToTenant, getTenantConfig } from '../../store/config.js';
 import { queryAudit } from '../../store/audit.js';
+import { requirePermission } from './security.js';
+import { persistTenant } from '../../store/persist.js';
 
 export function registerSystemRoutes(app: Express) {
-  app.get('/api/templates', (_req: Request, res: Response) => {
+  app.get('/api/templates', requirePermission('SYSTEM_READ'), (_req: Request, res: Response) => {
     const dir = path.resolve('templates');
     const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
     const data = files.map((f) => ({ name: f, path: `/templates/${f}` }));
     res.json({ templates: data });
   });
 
-  app.post('/api/commands/execute', (req: Request, res: Response) => {
+  app.post('/api/commands/execute', requirePermission('SYSTEM_WRITE'), (req: Request, res: Response) => {
     // simple router based on commands YAML to demo NL2Action contract
     const text: string = req.body?.text ?? '';
     if (!text) return res.status(400).json({ error: 'text is required' });
@@ -30,7 +32,7 @@ export function registerSystemRoutes(app: Express) {
     return res.json({ intent: 'unknown' });
   });
 
-  app.post('/api/ai/suggest', (req: Request, res: Response) => {
+  app.post('/api/ai/suggest', requirePermission('SYSTEM_WRITE'), (req: Request, res: Response) => {
     const type = req.body?.type ?? 'replenish';
     // placeholder suggestions
     if (type === 'replenish') return res.json({ suggestions: [{ itemSku: 'A-001', qty: 50 }] });
@@ -38,7 +40,7 @@ export function registerSystemRoutes(app: Express) {
     return res.json({ ok: true });
   });
 
-  app.post('/api/templates/install', (req: Request, res: Response) => {
+  app.post('/api/templates/install', requirePermission('SYSTEM_WRITE'), (req: Request, res: Response) => {
     const name: string = req.body?.name;
     if (!name) return res.status(400).json({ error: 'name is required' });
     const file = path.resolve('templates', name);
@@ -46,15 +48,16 @@ export function registerSystemRoutes(app: Express) {
     const content = fs.readFileSync(file, 'utf-8');
     const json = JSON.parse(content);
     const cfg = applyTemplateToTenant(name, json);
+    persistTenant('default');
     res.json({ ok: true, config: cfg });
   });
 
-  app.get('/api/config', (_req: Request, res: Response) => {
+  app.get('/api/config', requirePermission('SYSTEM_READ'), (_req: Request, res: Response) => {
     const cfg = getTenantConfig();
     res.json(cfg);
   });
 
-  app.get('/api/audit', (req: Request, res: Response) => {
+  app.get('/api/audit', requirePermission('SYSTEM_READ'), (req: Request, res: Response) => {
     const limit = Number(req.query.limit ?? 100);
     res.json({ events: queryAudit(limit) });
   });

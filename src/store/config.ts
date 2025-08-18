@@ -24,6 +24,7 @@ export function applyTemplateToTenant(templateName: string, template: any, tenan
   }
   if (Array.isArray(template.views)) cfg.views = [...cfg.views, ...template.views];
   if (Array.isArray(template.automations)) cfg.automations = [...cfg.automations, ...template.automations];
+  if (template.roles) cfg.roles = { ...(cfg.roles ?? {}), ...template.roles };
   return cfg;
 }
 
