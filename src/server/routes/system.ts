@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import YAML from 'yaml';
 import { applyTemplateToTenant, getTenantConfig } from '../../store/config.js';
+import { queryAudit } from '../../store/audit.js';
 
 export function registerSystemRoutes(app: Express) {
   app.get('/api/templates', (_req: Request, res: Response) => {
@@ -51,6 +52,11 @@ export function registerSystemRoutes(app: Express) {
   app.get('/api/config', (_req: Request, res: Response) => {
     const cfg = getTenantConfig();
     res.json(cfg);
+  });
+
+  app.get('/api/audit', (req: Request, res: Response) => {
+    const limit = Number(req.query.limit ?? 100);
+    res.json({ events: queryAudit(limit) });
   });
 }
 
