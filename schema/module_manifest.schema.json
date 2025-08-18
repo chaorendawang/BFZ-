@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Module Manifest Schema",
+  "type": "object",
+  "required": ["name", "version", "permissions", "routes", "entities", "events"],
+  "properties": {
+    "name": {"type": "string"},
+    "displayName": {"type": "string"},
+    "version": {"type": "string"},
+    "description": {"type": "string"},
+    "author": {"type": "string"},
+    "permissions": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "component", "permission"],
+        "properties": {
+          "path": {"type": "string"},
+          "component": {"type": "string"},
+          "permission": {"type": "string"},
+          "icon": {"type": "string"},
+          "menuGroup": {"type": "string"}
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "migrations": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "subscribe": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "publish": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "webhooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["event", "url"],
+        "properties": {
+          "event": {"type": "string"},
+          "url": {"type": "string", "format": "uri"}
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "component"],
+            "properties": {
+              "name": {"type": "string"},
+              "component": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "properties": {
+        "install": {"type": "string"},
+        "enable": {"type": "string"},
+        "upgrade": {"type": "string"},
+        "uninstall": {"type": "string"}
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "properties": {
+        "platform": {"type": "string"},
+        "minVersion": {"type": "string"}
+      }
+    }
+  }
+}
+

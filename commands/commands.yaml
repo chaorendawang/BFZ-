@@ -1,0 +1,178 @@
+version: 0.1.0
+language: zh-CN
+intents:
+  - name: create_goods_receipt
+    description: 收货/入库（可基于采购单或无单）
+    utterances:
+      - 收一下{item}{quantity}{uom}到{location}
+      - 按采购单{poNumber}收货
+      - 收货{quantity}{uom}{item}到{location}
+    slots:
+      - name: poNumber
+        type: string
+        required: false
+      - name: item
+        type: Item
+        required: true
+      - name: quantity
+        type: number
+        required: true
+      - name: uom
+        type: string
+        required: false
+      - name: location
+        type: Location
+        required: true
+      - name: batchNo
+        type: string
+        required: false
+    action:
+      method: POST
+      path: /api/grn
+      payloadMapping:
+        number: auto
+        lines:
+          - itemId: $item.id
+            quantity: $quantity
+            uom: $uom|default($item.unitOfMeasure)
+            locationId: $location.id
+            batchNo: $batchNo
+
+  - name: create_shipment
+    description: 发货/出库（基于销售单或快速出库）
+    utterances:
+      - 给{customer}发{quantity}{uom}{item}
+      - 出库{item}{quantity}{uom}
+    slots:
+      - name: customer
+        type: Customer
+        required: false
+      - name: item
+        type: Item
+        required: true
+      - name: quantity
+        type: number
+        required: true
+      - name: uom
+        type: string
+        required: false
+      - name: location
+        type: Location
+        required: false
+    action:
+      method: POST
+      path: /api/shipment
+      payloadMapping:
+        number: auto
+        lines:
+          - itemId: $item.id
+            quantity: $quantity
+            uom: $uom|default($item.unitOfMeasure)
+            locationId: $location.id|auto_pick
+
+  - name: create_transfer
+    description: 库内移库
+    utterances:
+      - 把{item}{quantity}{uom}从{source}移到{target}
+    slots:
+      - name: item
+        type: Item
+        required: true
+      - name: quantity
+        type: number
+        required: true
+      - name: uom
+        type: string
+        required: false
+      - name: source
+        type: Location
+        required: true
+      - name: target
+        type: Location
+        required: true
+    action:
+      method: POST
+      path: /api/transfer
+      payloadMapping:
+        number: auto
+        sourceLocationId: $source.id
+        targetLocationId: $target.id
+        lines:
+          - itemId: $item.id
+            quantity: $quantity
+            uom: $uom|default($item.unitOfMeasure)
+
+  - name: create_count
+    description: 盘点任务（循环/全盘）
+    utterances:
+      - 安排{area}区域盘点
+      - 本周做一次循环盘点
+    slots:
+      - name: area
+        type: Location
+        required: false
+      - name: type
+        type: enum
+        enum: [CYCLE, FULL]
+        required: false
+    action:
+      method: POST
+      path: /api/stock-count
+      payloadMapping:
+        number: auto
+        type: $type|default(CYCLE)
+        scope: $area|default(ALL)
+
+  - name: create_work_order
+    description: 创建工单
+    utterances:
+      - 生产{quantity}{uom}{item}
+      - 新建{item}工单{quantity}{uom}
+    slots:
+      - name: item
+        type: Item
+        required: true
+      - name: quantity
+        type: number
+        required: true
+      - name: uom
+        type: string
+        required: false
+      - name: dueDate
+        type: date
+        required: false
+    action:
+      method: POST
+      path: /api/work-orders
+      payloadMapping:
+        number: auto
+        itemId: $item.id
+        quantity: $quantity
+        uom: $uom|default($item.unitOfMeasure)
+        dueDate: $dueDate
+
+  - name: report_production
+    description: 报工（良/不良）
+    utterances:
+      - 工单{wo}报工{good}良{scrap}不良
+      - {wo}完成{good}
+    slots:
+      - name: wo
+        type: WorkOrder
+        required: true
+      - name: good
+        type: number
+        required: true
+      - name: scrap
+        type: number
+        required: false
+    action:
+      method: POST
+      path: /api/work-orders/$wo.id/report
+      payloadMapping:
+        goodQty: $good
+        scrapQty: $scrap|default(0)
+
+validation:
+  auto_pick: 从可用库存中按FIFO选择库位
+
