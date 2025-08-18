@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { resetDB, db } from '../store/memory.js';
+import { resetDB, currentDB } from '../store/memory.js';
 import { seedDemoData } from '../server/seed.js';
 import { createGoodsReceipt, createShipment, createTransfer, createStockCount, reportStockCount } from '../services/inventory.js';
 import { createWorkOrder, reportProduction } from '../services/production.js';
@@ -8,6 +8,7 @@ import { v4 as uuid } from 'uuid';
 async function testInventoryFlow() {
   resetDB();
   await seedDemoData();
+  const db = currentDB();
   const loc = db.locations[0];
   const item = db.items[0];
 
@@ -39,11 +40,12 @@ async function testInventoryFlow() {
 async function testProductionFlow() {
   resetDB();
   await seedDemoData();
-  const item = db.items[1];
+  const db2 = currentDB();
+  const item = db2.items[1];
   const wo = await createWorkOrder({ itemId: item.id, quantity: 30, uom: 'PCS' });
   assert.ok(wo.id);
   await reportProduction(wo.id, { goodQty: 30 });
-  const fgTotal = db.stock.filter((s) => s.itemId === item.id).reduce((a, b) => a + b.quantity, 0);
+  const fgTotal = db2.stock.filter((s) => s.itemId === item.id).reduce((a, b) => a + b.quantity, 0);
   assert.ok(fgTotal >= 30);
 }
 

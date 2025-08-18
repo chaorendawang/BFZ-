@@ -1,7 +1,8 @@
-import { db } from '../store/memory.js';
+import { currentDB } from '../store/memory.js';
 import { v4 as uuid } from 'uuid';
 
 export async function seedDemoData() {
+  const db = currentDB();
   if (db.items.length > 0) return;
   const now = new Date().toISOString();
   const w1 = { id: uuid(), code: 'WH', name: '主仓', createdAt: now, updatedAt: now };

@@ -15,10 +15,14 @@ async function run() {
   buildApp(app);
 
   const token = await getToken(app);
-  const auth = { Authorization: `Bearer ${token}` };
+  const auth = { Authorization: `Bearer ${token}`, 'x-tenant-id': 't1' } as any;
 
   // list templates
   await request(app).get('/api/templates').set(auth).expect(200);
+  // install a template
+  await request(app).post('/api/templates/install').set(auth).send({ name: 'shop.min.json' }).expect(200);
+  const cfg = await request(app).get('/api/config').set(auth).expect(200);
+  if (!cfg.body.installedTemplates || cfg.body.installedTemplates.length === 0) throw new Error('Template install failed');
 
   // create GRN
   const itemsRes = await request(app).get('/health'); // health is open

@@ -2,6 +2,7 @@ import type { Express, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import YAML from 'yaml';
+import { applyTemplateToTenant, getTenantConfig } from '../../store/config.js';
 
 export function registerSystemRoutes(app: Express) {
   app.get('/api/templates', (_req: Request, res: Response) => {
@@ -34,6 +35,22 @@ export function registerSystemRoutes(app: Express) {
     if (type === 'replenish') return res.json({ suggestions: [{ itemSku: 'A-001', qty: 50 }] });
     if (type === 'shortage') return res.json({ shortages: [{ itemSku: 'B-001', shortage: 20 }] });
     return res.json({ ok: true });
+  });
+
+  app.post('/api/templates/install', (req: Request, res: Response) => {
+    const name: string = req.body?.name;
+    if (!name) return res.status(400).json({ error: 'name is required' });
+    const file = path.resolve('templates', name);
+    if (!fs.existsSync(file)) return res.status(404).json({ error: 'template not found' });
+    const content = fs.readFileSync(file, 'utf-8');
+    const json = JSON.parse(content);
+    const cfg = applyTemplateToTenant(name, json);
+    res.json({ ok: true, config: cfg });
+  });
+
+  app.get('/api/config', (_req: Request, res: Response) => {
+    const cfg = getTenantConfig();
+    res.json(cfg);
   });
 }
 

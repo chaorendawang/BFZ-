@@ -1,5 +1,5 @@
 import { v4 as uuid } from 'uuid';
-import { db } from '../store/memory.js';
+import { currentDB } from '../store/memory.js';
 
 type WorkOrderInput = {
   number?: string;
@@ -26,11 +26,12 @@ export async function createWorkOrder(input: WorkOrderInput) {
     createdAt: now,
     updatedAt: now,
   };
-  db.wo.push(wo);
+  currentDB().wo.push(wo);
   return wo;
 }
 
 export async function reportProduction(id: string, payload: { goodQty: number; scrapQty?: number }) {
+  const db = currentDB();
   const wo = db.wo.find((w) => w.id === id);
   if (!wo) throw new Error('Work order not found');
   const good = payload.goodQty;

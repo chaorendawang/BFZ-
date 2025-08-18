@@ -1,4 +1,5 @@
 import { v4 as uuid } from 'uuid';
+import { getCurrentTenantId } from '../server/context.js';
 
 export type DB = {
   items: any[];
@@ -14,7 +15,7 @@ export type DB = {
   operations: any[];
 };
 
-export const db: DB = {
+const emptyDB = (): DB => ({
   items: [],
   vendors: [],
   customers: [],
@@ -26,13 +27,23 @@ export const db: DB = {
   count: [],
   wo: [],
   operations: [],
-};
+});
 
-export function resetDB() {
-  for (const key of Object.keys(db) as Array<keyof DB>) {
-    // @ts-ignore
-    db[key] = [];
-  }
+const tenantDBMap = new Map<string, DB>();
+
+export function getTenantDB(tenantId: string): DB {
+  if (!tenantDBMap.has(tenantId)) tenantDBMap.set(tenantId, emptyDB());
+  return tenantDBMap.get(tenantId)!;
+}
+
+export function currentDB(): DB {
+  const tenantId = getCurrentTenantId();
+  return getTenantDB(tenantId);
+}
+
+export function resetDB(tenantId?: string) {
+  const t = tenantId ?? getCurrentTenantId();
+  tenantDBMap.set(t, emptyDB());
 }
 
 export function genId() {

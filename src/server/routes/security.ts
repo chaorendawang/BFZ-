@@ -1,6 +1,7 @@
 import type { Express, Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { requestContext } from '../context.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
 
@@ -20,16 +21,38 @@ export function registerAuthRoutes(app: Express) {
 }
 
 export function authMiddleware(req: Request, res: Response, next: NextFunction) {
-  if (req.path.startsWith('/auth/') || req.path === '/health') return next();
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
-  const token = auth.slice(7);
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
-    (req as any).user = decoded;
-    next();
-  } catch (e) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
+  // tenant context
+  const tenantId = (req.headers['x-tenant-id'] as string) || 'default';
+  const run = () => {
+    if (req.path.startsWith('/auth/') || req.path === '/health') return next();
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
+    const token = auth.slice(7);
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      (req as any).user = decoded;
+      next();
+    } catch (e) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+  };
+  requestContext.run({ tenantId, user: (req as any).user }, run);
+}
+
+const ROLE_PERMS: Record<string, string[]> = {
+  ADMIN: ['*'],
+  WORKER: ['INVENTORY_READ', 'INVENTORY_WRITE'],
+};
+
+export function requirePermission(permission: string) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const user: any = (req as any).user;
+    if (!user) return res.status(401).json({ error: 'Unauthorized' });
+    const roles: string[] = user.roles ?? [];
+    const perms = new Set<string>();
+    for (const r of roles) for (const p of ROLE_PERMS[r] ?? []) perms.add(p);
+    if (perms.has('*') || perms.has(permission)) return next();
+    return res.status(403).json({ error: 'Forbidden' });
+  };
 }
 
