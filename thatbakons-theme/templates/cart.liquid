@@ -1,0 +1,43 @@
+<div class="container" style="padding:2rem 0;">
+  <h1 style="font-family: var(--font-heading), var(--font-body);">Cart</h1>
+  {% if cart.item_count > 0 %}
+    <form action="/cart" method="post" novalidate>
+      <table style="width:100%; border-collapse:collapse;">
+        <thead>
+          <tr style="text-align:left; opacity:.7;">
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart.items %}
+            <tr>
+              <td style="display:flex; align-items:center; gap:.75rem; padding:.5rem 0;">
+                {% if item.image %}
+                  <img style="width:64px; height:64px; border-radius:10px; object-fit:cover;" src="{{ item.image | image_url: width: 200 }}" alt="{{ item.product.title }}">
+                {% endif %}
+                <a href="{{ item.url }}">{{ item.product.title }}</a>
+              </td>
+              <td>{{ item.price | money }}</td>
+              <td><input name="updates[]" value="{{ item.quantity }}" size="2" /></td>
+              <td>{{ item.line_price | money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:1rem;">
+        <a class="btn secondary" href="/collections/all">Continue shopping</a>
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <div>Subtotal {{ cart.total_price | money }}</div>
+          <button class="btn" type="submit" name="update">Update</button>
+          <button class="btn" type="submit" name="checkout">Checkout</button>
+        </div>
+      </div>
+    </form>
+  {% else %}
+    <p>Your cart is empty.</p>
+  {% endif %}
+</div>
+

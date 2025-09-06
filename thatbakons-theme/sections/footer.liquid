@@ -1,0 +1,36 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <h3>{{ shop.name }}</h3>
+      <p>{{ settings.footer_text | default: 'Elevated essentials for every day.' }}</p>
+    </div>
+    <div>
+      <h4>{{ 'Footer' }}</h4>
+      <ul>
+        {% for link in linklists.footer.links %}
+          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h4>Subscribe</h4>
+      {% form 'customer' %}
+        <input type="email" name="contact[email]" placeholder="Email address" required>
+        <button class="btn" type="submit">Subscribe</button>
+      {% endform %}
+    </div>
+  </div>
+  <div class="container" style="opacity:.7; font-size:.875rem; margin-top:1rem;">
+    <div>© {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "footer_text", "label": "Footer description" }
+  ]
+}
+{% endschema %}
+

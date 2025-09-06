@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ page_title }} — {{ shop.name }}</title>
+    {{ content_for_header }}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {% assign heading_font = settings.font_heading | default: 'Poppins' %}
+    {% assign body_font = settings.font_body | default: 'Inter' %}
+    <link href="https://fonts.googleapis.com/css2?family={{ heading_font | replace: ' ', '+' }}:wght@300;400;600;700&family={{ body_font | replace: ' ', '+' }}:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+      :root {
+        --color-background: {{ settings.color_background | default: '#0f0f10' }};
+        --color-text: {{ settings.color_text | default: '#ffffff' }};
+        --color-primary: {{ settings.color_primary | default: '#9b87f5' }};
+        --color-accent: {{ settings.color_accent | default: '#22d3ee' }};
+        --radius-base: {{ settings.radius_base | default: 12 }}px;
+        --container-width: {{ settings.container_width | default: 1200 }}px;
+        --font-heading: {{ settings.font_heading | default: 'Poppins' | json }};
+        --font-body: {{ settings.font_body | default: 'Inter' | json }};
+      }
+    </style>
+
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+  </head>
+  <body class="theme-body">
+    {% section 'header' %}
+    <main role="main" id="MainContent">
+      {{ content_for_layout }}
+    </main>
+    {% section 'footer' %}
+    <script src="{{ 'theme.js' | asset_url }}" defer="defer"></script>
+  </body>
+  </html>
+

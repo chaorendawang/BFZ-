@@ -1,0 +1,18 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "settings": {
+        "color_background": "#0f0f10",
+        "color_text": "#ffffff",
+        "color_primary": "#9b87f5",
+        "color_accent": "#22d3ee",
+        "radius_base": 12,
+        "container_width": 1200,
+        "font_heading": "Poppins",
+        "font_body": "Inter"
+      }
+    }
+  }
+}
+

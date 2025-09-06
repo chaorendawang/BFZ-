@@ -1,0 +1,33 @@
+<header class="header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      {% if settings.logo != blank %}
+        <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ shop.name }}" loading="eager" height="40">
+      {% else %}
+        <span>{{ shop.name }}</span>
+      {% endif %}
+    </a>
+
+    <nav class="nav" data-nav>
+      {% for link in linklists.main-menu.links %}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="actions">
+      <a class="icon-btn" href="/search" aria-label="Search">🔍</a>
+      <a class="icon-btn" href="/cart" aria-label="Cart">🛒</a>
+      <button class="icon-btn menu-btn" data-menu-btn aria-expanded="false" aria-controls="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo" }
+  ]
+}
+{% endschema %}
+
