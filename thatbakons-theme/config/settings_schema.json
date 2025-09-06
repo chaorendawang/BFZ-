@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Theme settings",
+    "settings": [
+      { "type": "color", "id": "color_background", "label": "Background color", "default": "#0f0f10" },
+      { "type": "color", "id": "color_text", "label": "Text color", "default": "#ffffff" },
+      { "type": "color", "id": "color_primary", "label": "Primary color", "default": "#9b87f5" },
+      { "type": "color", "id": "color_accent", "label": "Accent color", "default": "#22d3ee" },
+      { "type": "range", "id": "radius_base", "label": "Base radius (px)", "min": 6, "max": 24, "step": 1, "default": 12 },
+      { "type": "range", "id": "container_width", "label": "Container width (px)", "min": 960, "max": 1440, "step": 20, "default": 1200 },
+      { "type": "text", "id": "font_heading", "label": "Heading font (Google Fonts family)", "default": "Poppins" },
+      { "type": "text", "id": "font_body", "label": "Body font (Google Fonts family)", "default": "Inter" }
+    ]
+  }
+]
+

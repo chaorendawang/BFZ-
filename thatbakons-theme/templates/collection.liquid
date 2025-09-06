@@ -1,0 +1,20 @@
+<div class="container" style="padding:2rem 0;">
+  <h1 style="font-family: var(--font-heading), var(--font-body);">{{ collection.title }}</h1>
+  {% if collection.description != blank %}
+    <p>{{ collection.description }}</p>
+  {% endif %}
+  <div class="grid products" style="margin-top:1rem;">
+    {% for product in collection.products %}
+      <a class="card" href="{{ product.url }}">
+        {% if product.featured_image %}
+          <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title }}" loading="lazy">
+        {% endif %}
+        <div class="meta">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ product.title }}</div>
+          <div class="price">{{ product.price | money }}</div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
